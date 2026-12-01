@@ -189,6 +189,19 @@ test('Stylesheet: Kopfbereich und Bedienfeld hängen nicht an der Lesegröße', 
   assert.match(rule('#reading-toggle {'), /min-width:\s*2\.75rem/);
 });
 
+test('Stylesheet: lange Wörter werden getrennt, nicht nur im Blocksatz', () => {
+  const css = readFileSync(path.join(PUBLIC, 'style.css'), 'utf8');
+  // Silbentrennung hängt an Fließtext und Titel, nicht an der Ausrichtung
+  const rule = css.match(/\.prose :is\(p, li, blockquote, figcaption, h1[^{]*\{[^}]*\}/);
+  assert.ok(rule, 'Regel für die Silbentrennung fehlt');
+  assert.match(rule[0], /hyphens:\s*auto/);
+  assert.match(rule[0], /#reader-title/);
+  // Code und Tabellen werden nicht getrennt
+  assert.doesNotMatch(rule[0], /\b(pre|code|table|td|th)\b/);
+  // Rückfall für untrennbare Wörter bleibt
+  assert.match(css, /\.prose \{ overflow-wrap:\s*anywhere;/);
+});
+
 test('Sprache des Artikels steht als lang-Attribut im Lesemodus', async (t) => {
   const ok = steps(t);
   // Der Test davor hat sich angemeldet; hier zwei Artikel speichern und lesen.
