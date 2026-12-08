@@ -85,6 +85,12 @@ impl Fetcher {
     ) -> Result<Self, reqwest::Error> {
         // reqwest ist ohne festen Krypto-Provider eingebunden (ring, rein statisch baubar).
         // Fehler heißt nur, dass bereits einer installiert ist.
+        // rustls markiert `ring::default_provider` seit 0.23.48 als veraltet („keine
+        // Post-Quantum-Algorithmen“). Ein Ersatz unter ring existiert nicht, aws-lc-rs
+        // erschwert den statischen musl-Build (siehe CLAUDE.md). Bewusst belassen.
+        // Neu bewerten: wenn rustls Post-Quantum für ring anbietet oder der Build auf
+        // aws-lc-rs umzieht.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
 
         let policy = redirect::Policy::custom(move |attempt| {
